@@ -180,7 +180,7 @@ function render() {
   const pages = {'/':landing,'/booking':booking,'/booking/success':success,'/login':login,'/reception':receptionCalendar,'/reception/requests':requestsPage,'/reception/schedule':schedulePage,'/reception/services':servicesPage,'/master':masterPage,'/master/schedule':masterSchedule};
   app.innerHTML=(pages[path]||landing)();
   document.title = path === '/' ? 'Rijal — барбершоп №1 в Оше' : `Rijal · ${path.includes('reception')?'Ресепшн':path.includes('master')?'Мастер':'Запись'}`;
-  if (ui.modal) setTimeout(()=>document.querySelector('.modal button, .modal input, .modal select')?.focus());
+  if (ui.modal) setTimeout(()=>document.querySelector('.modal input, .modal select, .modal textarea, .modal button')?.focus());
 }
 
 let calendarDrag = null;
@@ -263,6 +263,7 @@ document.addEventListener('pointerup', (event) => {
   if (bookingDrag && event.pointerId === bookingDrag.pointerId) {
     const drag = bookingDrag;
     bookingDrag = null;
+    if (drag.card.hasPointerCapture?.(event.pointerId)) drag.card.releasePointerCapture(event.pointerId);
     drag.card.classList.remove('is-dragging');
     if (!drag.moved) {
       suppressBookingClick = false;
@@ -294,6 +295,7 @@ document.addEventListener('pointerup', (event) => {
   if (!calendarDrag || event.pointerId !== calendarDrag.pointerId) return;
   updateCalendarSelection(event.clientY);
   const { track, start } = calendarDrag;
+  if (track.hasPointerCapture?.(event.pointerId)) track.releasePointerCapture(event.pointerId);
   const workStart = timeToMinutes(track.dataset.workStart), workEnd = timeToMinutes(track.dataset.workEnd);
   const breakStart = timeToMinutes(track.dataset.breakStart), breakEnd = timeToMinutes(track.dataset.breakEnd);
   calendarDrag = null;
@@ -306,8 +308,14 @@ document.addEventListener('pointerup', (event) => {
   render();
 });
 document.addEventListener('pointercancel', () => {
-  if (calendarDrag) { calendarDrag.selection.remove(); calendarDrag = null; }
-  if (bookingDrag) { bookingDrag.card.classList.remove('is-dragging'); bookingDrag = null; clearBookingDropPreview(); }
+  if (calendarDrag) {
+    if (calendarDrag.track.hasPointerCapture?.(calendarDrag.pointerId)) calendarDrag.track.releasePointerCapture(calendarDrag.pointerId);
+    calendarDrag.selection.remove(); calendarDrag = null;
+  }
+  if (bookingDrag) {
+    if (bookingDrag.card.hasPointerCapture?.(bookingDrag.pointerId)) bookingDrag.card.releasePointerCapture(bookingDrag.pointerId);
+    bookingDrag.card.classList.remove('is-dragging'); bookingDrag = null; clearBookingDropPreview();
+  }
   suppressBookingClick = false;
 });
 
