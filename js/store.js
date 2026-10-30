@@ -1,0 +1,77 @@
+import { addDays, defaultServices, endTime, localDate, masters, uid } from './data.js';
+
+const KEY = 'rijal-demo-v2';
+
+function seedBookings() {
+  const today = localDate();
+  const records = [
+    ['amir', 'haircut', 0, '10:00', 'confirmed', 'Мурат', '+996 700 111 201'],
+    ['amir', 'combo', 0, '15:00', 'pending', 'Бек', '+996 700 111 202'],
+    ['timur', 'combo', 0, '11:00', 'confirmed', 'Ильяс', '+996 700 111 203'],
+    ['ruslan', 'beard', 0, '16:30', 'arrived', 'Аскар', '+996 700 111 204'],
+    ['azamat', 'haircut', 1, '09:30', 'pending', 'Канат', '+996 700 111 205'],
+    ['daniyar', 'haircut', 1, '12:00', 'confirmed', 'Эрлан', '+996 700 111 206'],
+    ['emir', 'beard', 1, '17:00', 'confirmed', 'Нурсултан', '+996 700 111 207'],
+  ];
+  return records.map(([masterId, serviceId, day, time, status, client, phone]) => {
+    const service = defaultServices.find((item) => item.id === serviceId);
+    return { id: uid(), masterId, serviceId, date: addDays(today, day), time, end: endTime(time, service.duration), status, client, phone, note: '', source: 'demo', createdAt: new Date().toISOString(), priceSnapshot: service.price, serviceSnapshot: service.name };
+  });
+}
+
+function initialState() {
+  return {
+    services: structuredClone(defaultServices),
+    bookings: seedBookings(),
+    schedules: Object.fromEntries(masters.map((m) => [m.id, { start: '09:00', end: '20:00', offDay: m.offDay, breakStart: m.breakStart, breakEnd: m.breakEnd }])),
+    role: null,
+    activeMasterId: 'amir',
+  };
+}
+
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY)) || initialState(); } catch { state = initialState(); }
+if ((state.copyVersion || 0) < 2) {
+  state.services = state.services.map((service) => {
+    const freshCopy = defaultServices.find((item) => item.id === service.id);
+    return freshCopy ? { ...service, name: freshCopy.name, description: freshCopy.description } : service;
+  });
+  state.copyVersion = 2;
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+const listeners = new Set();
+export const store = {
+  get: () => state,
+  save(next = state) {
+    state = next;
+    localStorage.setItem(KEY, JSON.stringify(state));
+    listeners.forEach((listener) => listener(state));
+  },
+  update(fn) { fn(state); this.save(); },
+  subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  reset() { this.save(initialState()); },
+};
+
+export function isSlotFree({ masterId, serviceId, date, time, ignoreId }) {
+  const service = state.services.find((item) => item.id === serviceId);
+  const schedule = state.schedules[masterId];
+  if (!service || !schedule) return false;
+  const weekday = new Date(`${date}T12:00:00`).getDay();
+  if (weekday === Number(schedule.offDay)) return false;
+  const start = Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+  const finish = start + Number(service.duration);
+  const toMin = (value) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
+  if (start < toMin(schedule.start) || finish > toMin(schedule.end)) return false;
+  if (start < toMin(schedule.breakEnd) && toMin(schedule.breakStart) < finish) return false;
+  return !state.bookings.some((booking) => booking.id !== ignoreId && booking.masterId === masterId && booking.date === date && !['cancelled', 'no_show'].includes(booking.status) && start < toMin(booking.end) && toMin(booking.time) < finish);
+}
+
+export function availableSlots(masterId, serviceId, date) {
+  const result = [];
+  for (let value = 9 * 60; value <= 20 * 60; value += 15) {
+    const time = `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
+    if (isSlotFree({ masterId, serviceId, date, time })) result.push(time);
+  }
+  return result;
+}
