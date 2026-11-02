@@ -1,11 +1,11 @@
 export const masters = [
   { id: 'amir', name: 'Алишер', initials: 'АЛ', role: 'Стрижка, борода и полный образ', offDay: 1, breakStart: '13:00', breakEnd: '14:00' },
-  { id: 'timur', name: 'Тимур', initials: 'ТМ', role: 'Фейды и современные формы', offDay: 2, breakStart: '14:00', breakEnd: '15:00' },
+  { id: 'timur', name: 'Тимур', initials: 'ТМ', role: 'Фейды и современные формы', offDay: 2, breakStart: '13:00', breakEnd: '14:00' },
   { id: 'ruslan', name: 'Руслан', initials: 'РС', role: 'Борода, контуры и уход', offDay: 3, breakStart: '13:00', breakEnd: '14:00' },
-  { id: 'azamat', name: 'Азамат', initials: 'АЗ', role: 'Классика в современном стиле', offDay: 4, breakStart: '15:00', breakEnd: '15:45' },
+  { id: 'azamat', name: 'Азамат', initials: 'АЗ', role: 'Классика в современном стиле', offDay: 4, breakStart: '13:00', breakEnd: '14:00' },
   { id: 'daniyar', name: 'Данияр', initials: 'ДН', role: 'Короткие стрижки и фейды', offDay: 5, breakStart: '13:00', breakEnd: '14:00' },
-  { id: 'emir', name: 'Эмир', initials: 'ЭМ', role: 'Форма, текстура и укладка', offDay: 6, breakStart: '14:00', breakEnd: '15:00' },
-  { id: 'arsen', name: 'Арсен', initials: 'АР', role: 'Классическая стрижка и борода', offDay: 0, breakStart: '13:30', breakEnd: '14:30' },
+  { id: 'emir', name: 'Эмир', initials: 'ЭМ', role: 'Форма, текстура и укладка', offDay: 6, breakStart: '13:00', breakEnd: '14:00' },
+  { id: 'arsen', name: 'Арсен', initials: 'АР', role: 'Классическая стрижка и борода', offDay: 0, breakStart: '13:00', breakEnd: '14:00' },
 ];
 
 export const defaultServices = [

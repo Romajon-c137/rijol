@@ -23,7 +23,7 @@ function initialState() {
   return {
     services: structuredClone(defaultServices),
     bookings: seedBookings(),
-    schedules: Object.fromEntries(masters.map((m) => [m.id, { start: '09:00', end: '20:00', offDay: m.offDay, breakStart: m.breakStart, breakEnd: m.breakEnd }])),
+    schedules: Object.fromEntries(masters.map((m) => [m.id, { start: '08:00', end: '20:00', offDay: m.offDay, breakStart: '13:00', breakEnd: '14:00' }])),
     role: null,
     activeMasterId: 'amir',
   };
@@ -37,6 +37,14 @@ if ((state.copyVersion || 0) < 2) {
     return freshCopy ? { ...service, name: freshCopy.name, description: freshCopy.description } : service;
   });
   state.copyVersion = 2;
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+if ((state.copyVersion || 0) < 3) {
+  state.schedules = Object.fromEntries(masters.map((master) => {
+    const current = state.schedules?.[master.id] || {};
+    return [master.id, { ...current, start: '08:00', end: '20:00', offDay: current.offDay ?? master.offDay, breakStart: '13:00', breakEnd: '14:00' }];
+  }));
+  state.copyVersion = 3;
   localStorage.setItem(KEY, JSON.stringify(state));
 }
 
@@ -69,7 +77,7 @@ export function isSlotFree({ masterId, serviceId, date, time, ignoreId }) {
 
 export function availableSlots(masterId, serviceId, date) {
   const result = [];
-  for (let value = 9 * 60; value <= 20 * 60; value += 15) {
+  for (let value = 8 * 60; value <= 20 * 60; value += 15) {
     const time = `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
     if (isSlotFree({ masterId, serviceId, date, time })) result.push(time);
   }

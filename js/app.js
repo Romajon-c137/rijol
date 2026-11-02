@@ -15,7 +15,7 @@ const esc = (value = '') => String(value).replace(/[&<>'"]/g, (char) => ({ '&': 
 const masterById = (id) => masters.find((item) => item.id === id);
 const serviceById = (id) => store.get().services.find((item) => item.id === id);
 const money = (value) => `${Number(value).toLocaleString('ru-RU')} сом`;
-const CALENDAR_START = 9 * 60;
+const CALENDAR_START = 8 * 60;
 const CALENDAR_END = 20 * 60;
 const CALENDAR_HOUR_HEIGHT = 64;
 const timeToMinutes = (time) => { const [hours, mins] = time.split(':').map(Number); return hours * 60 + mins; };
@@ -37,7 +37,7 @@ const toast = (message) => {
 };
 
 function publicNav() {
-  return `<nav class="public-nav"><button class="brand" data-go="/">RIJAL<small>barbershop · osh</small></button><div class="nav-actions"><button class="text-link" data-scroll="masters">Команда</button><button class="text-link" data-go="/login">Для сотрудников</button><button class="primary" data-go="/booking">Записаться</button></div></nav>`;
+  return `<nav class="public-nav"><button class="brand" data-go="/" aria-label="Рижал — на главную"><img src="./assets/rijal-logo.png" alt="Рижал · Эркектер салону"></button><div class="nav-actions"><button class="text-link" data-scroll="masters">Команда</button><button class="text-link" data-go="/login">Для сотрудников</button><button class="primary" data-go="/booking">Записаться</button></div></nav>`;
 }
 
 function landing() {
@@ -45,7 +45,7 @@ function landing() {
   return `<div class="public-shell">${publicNav()}
     <main>
       <section class="hero"><div><div class="eyebrow">Барбершоп №1 в городе Ош</div><h1>Твой стиль.<br>Твои правила.</h1><p>Мужские стрижки и борода без лишних слов. Выберите мастера и забронируйте удобное время онлайн.</p><div class="hero-actions"><button class="primary" data-go="/booking">Записаться онлайн</button><button class="secondary" data-scroll="services">Услуги и цены</button></div></div><div class="hero-visual" role="img" aria-label="Главный мастер Rijal в белом халате со скрещёнными руками"><div class="metal-line"></div></div></section>
-      <section class="team-section" id="masters"><div class="section team-inner"><div class="section-heading"><div><div class="eyebrow">Команда Rijal</div><h2>Сильные мастера.<br>Чёткий результат.</h2></div><p class="team-note">Выберите мастера — свободное время покажем сразу.</p></div><div class="master-grid">${masters.map((master, index) => `<button class="master-card" data-book-master="${master.id}" aria-label="Записаться к мастеру ${master.name}"><span class="master-portrait"><img src="${masterPhotos[master.id]}" alt="Портрет мастера ${master.name}" loading="lazy"><small>${String(index + 1).padStart(2, '0')} / RIJAL</small></span><span class="master-name">${master.name}<i aria-hidden="true">↗</i></span></button>`).join('')}</div></div></section>
+      <section class="team-section" id="masters"><div class="section team-inner"><div class="section-heading"><div><div class="eyebrow">Команда Rijal</div><h2>Сильные мастера.<br>Чёткий результат.</h2></div><p class="team-note">Выберите мастера — свободное время покажем сразу.</p></div><div class="master-grid">${masters.map((master) => `<button class="master-card" data-book-master="${master.id}" aria-label="Записаться к мастеру ${master.name}"><span class="master-portrait"><img src="${masterPhotos[master.id]}" alt="Портрет мастера ${master.name}" loading="lazy"></span><span class="master-name">${master.name}<i aria-hidden="true">↗</i></span></button>`).join('')}</div></div></section>
       <section class="section" id="services"><div class="section-heading"><div><div class="eyebrow">Прайс</div><h2>Стрижка. Борода. Характер.</h2></div><p class="section-copy">Цена фиксируется при записи. Никаких сюрпризов после визита.</p></div><div class="service-strip">${services.map((service) => `<button class="service-feature" data-book-service="${service.id}" aria-label="Выбрать услугу ${service.name}"><strong>${service.name}</strong><p>${service.description}</p><span>${service.duration} минут · ${money(service.price)} →</span></button>`).join('')}</div></section>
     </main></div>`;
 }
@@ -94,7 +94,7 @@ const staffRoutes = [
 function staffLayout(content, title, subtitle, role = 'reception') {
   const isMaster = role === 'master';
   const nav = isMaster ? [['/master','Мой день'],['/master/schedule','Мой график']] : staffRoutes;
-  return `<div class="staff-shell"><aside class="sidebar"><button class="brand" data-go="/">Rijal<small>${isMaster ? 'кабинет мастера' : 'ресепшн'}</small></button><button class="mobile-menu secondary" data-mobile-nav>Меню</button><nav class="side-nav">${nav.map(([path,label]) => `<button class="${route() === path ? 'active' : ''}" data-go="${path}">${label}</button>`).join('')}</nav><div class="sidebar-footer"><button class="secondary" data-logout>Выйти из демо</button></div></aside><main class="staff-main"><header class="staff-top"><div><h1>${title}</h1><p>${subtitle}</p></div>${isMaster ? masterControls() : receptionControls()}</header>${content}</main></div>${renderModal()}`;
+  return `<div class="staff-shell"><aside class="sidebar"><button class="brand" data-go="/" aria-label="Рижал — на главную"><img src="./assets/rijal-logo.png" alt="Рижал"><small>${isMaster ? 'кабинет мастера' : 'ресепшн'}</small></button><button class="mobile-menu secondary" data-mobile-nav>Меню</button><nav class="side-nav">${nav.map(([path,label]) => `<button class="${route() === path ? 'active' : ''}" data-go="${path}">${label}</button>`).join('')}</nav><div class="sidebar-footer"><button class="secondary" data-logout>Выйти из демо</button></div></aside><main class="staff-main"><header class="staff-top"><div><h1>${title}</h1><p>${subtitle}</p></div>${isMaster ? masterControls() : receptionControls()}</header>${content}</main></div>${renderModal()}`;
 }
 function receptionControls() {
   const pending = store.get().bookings.filter((b) => b.status === 'pending').length;
@@ -109,7 +109,7 @@ function receptionCalendar() {
   const today = localDate(), now = new Date(), nowMinutes = now.getHours() * 60 + now.getMinutes();
   const showNow = ui.receptionDate === today && nowMinutes >= CALENDAR_START && nowMinutes <= CALENDAR_END;
   const nowTop = ((nowMinutes - CALENDAR_START) / 60) * CALENDAR_HOUR_HEIGHT;
-  const hours = Array.from({ length: 12 }, (_, index) => CALENDAR_START + index * 60);
+  const hours = Array.from({ length: ((CALENDAR_END - CALENDAR_START) / 60) + 1 }, (_, index) => CALENDAR_START + index * 60);
   const timeAxis = `<div class="calendar-time-column"><div class="calendar-corner">Время</div><div class="time-track">${hours.map((value) => `<span style="top:${((value - CALENDAR_START) / 60) * CALENDAR_HOUR_HEIGHT}px">${String(Math.floor(value / 60)).padStart(2,'0')}:00</span>`).join('')}${showNow ? `<b class="now-time" style="top:${nowTop}px">${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</b>` : ''}</div></div>`;
   const weekday = new Date(`${ui.receptionDate}T12:00:00`).getDay();
   const columns = masters.map((m) => {
