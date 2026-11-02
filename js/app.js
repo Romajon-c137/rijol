@@ -4,7 +4,7 @@ import { availableSlots, isSlotFree, store } from './store.js';
 const app = document.querySelector('#app');
 const toastRegion = document.querySelector('#toast-region');
 const ui = {
-  booking: { step: 1, masterId: null, serviceId: null, date: localDate(), time: null, client: '', phone: '', note: '', consent: false },
+  booking: { step: 1, masterId: null, serviceId: null, date: localDate(), time: null, client: '', phone: '', note: '' },
   receptionDate: localDate(), filters: { search: '', status: 'all', masterId: 'all' }, modal: null,
   masterDate: localDate(), masterViewId: 'amir',
 };
@@ -74,7 +74,7 @@ function bookingStep() {
     const slots = b.masterId && b.serviceId ? availableSlots(b.masterId, b.serviceId, b.date) : [];
     return `<h2>Выберите время</h2><div class="date-row">${dates.map((date) => `<button class="date-chip ${b.date === date ? 'selected' : ''}" data-select-date="${date}">${new Date(`${date}T12:00`).getDate()}<small>${new Intl.DateTimeFormat('ru-RU',{weekday:'short'}).format(new Date(`${date}T12:00`))}</small></button>`).join('')}</div><h3>${dateLabel(b.date, { weekday: 'long' })}</h3>${slots.length ? `<div class="slots">${slots.slice(0, 24).map((time) => `<button class="slot ${b.time === time ? 'selected' : ''}" data-select-time="${time}">${time}</button>`).join('')}</div>` : `<div class="empty">На этот день всё занято.<br>Выберите другую дату или мастера.</div>`}`;
   }
-  return `<h2>Оставьте контакты</h2><p class="section-copy">Ресепшн позвонит и подтвердит выбранное время.</p><form id="booking-form" novalidate><div class="field"><label for="client">Имя <small>(необязательно)</small></label><input id="client" name="client" maxlength="80" value="${esc(b.client)}" autocomplete="name" placeholder="Например, Айбек"><span class="field-error" data-error="client"></span></div><div class="field"><label for="phone">Телефон</label><input id="phone" name="phone" value="${esc(b.phone)}" autocomplete="tel" inputmode="tel" placeholder="+996 555 123 456"><span class="field-error" data-error="phone"></span></div><div class="field"><label for="note">Пожелания <small>(необязательно)</small></label><textarea id="note" name="note" maxlength="500" placeholder="Например: хочу короткий фейд">${esc(b.note)}</textarea></div><label class="consent"><input type="checkbox" name="consent" ${b.consent ? 'checked' : ''}><span>Согласен на обработку данных для подтверждения записи.</span></label><span class="field-error" data-error="consent"></span><button class="primary" type="submit" style="width:100%;margin-top:20px">Забронировать время</button></form>`;
+  return `<h2>Оставьте контакты</h2><p class="section-copy">Ресепшн позвонит и подтвердит выбранное время.</p><form id="booking-form" novalidate><div class="field"><label for="client">Имя <small>(необязательно)</small></label><input id="client" name="client" maxlength="80" value="${esc(b.client)}" autocomplete="name" placeholder="Например, Айбек"><span class="field-error" data-error="client"></span></div><div class="field"><label for="phone">Телефон</label><input id="phone" name="phone" value="${esc(b.phone)}" autocomplete="tel" inputmode="tel" placeholder="+996 555 123 456"><span class="field-error" data-error="phone"></span></div><div class="field"><label for="note">Пожелания <small>(необязательно)</small></label><textarea id="note" name="note" maxlength="500" placeholder="Например: хочу короткий фейд">${esc(b.note)}</textarea></div><button class="primary" type="submit" style="width:100%;margin-top:20px">Забронировать время</button></form>`;
 }
 
 function booking() {
@@ -364,11 +364,10 @@ document.addEventListener('change',(event)=>{
 document.addEventListener('submit',(event)=>{
   event.preventDefault(); const form=event.target; const fd=new FormData(form);
   if(form.id==='booking-form'){
-    ui.booking.client=String(fd.get('client')||'').trim();ui.booking.phone=String(fd.get('phone')||'').trim();ui.booking.note=String(fd.get('note')||'').trim();ui.booking.consent=fd.has('consent');
+    ui.booking.client=String(fd.get('client')||'').trim();ui.booking.phone=String(fd.get('phone')||'').trim();ui.booking.note=String(fd.get('note')||'').trim();
     const digits=ui.booking.phone.replace(/\D/g,'');let valid=true;
     form.querySelector('[data-error="client"]').textContent='';
     form.querySelector('[data-error="phone"]').textContent=digits.length<8||digits.length>15?'Введите корректный номер телефона':'';if(digits.length<8||digits.length>15)valid=false;
-    form.querySelector('[data-error="consent"]').textContent=!ui.booking.consent?'Нужно согласие для отправки заявки':'';if(!ui.booking.consent)valid=false;
     if(!valid)return;
     if(!isSlotFree({masterId:ui.booking.masterId,serviceId:ui.booking.serviceId,date:ui.booking.date,time:ui.booking.time})){toast('Это время уже занято. Выберите другое.');ui.booking.step=3;render();return}
     const s=serviceById(ui.booking.serviceId);store.update(state=>state.bookings.push({id:uid(),masterId:ui.booking.masterId,serviceId:s.id,date:ui.booking.date,time:ui.booking.time,end:endTime(ui.booking.time,s.duration),status:'pending',client:ui.booking.client||'Клиент без имени',phone:ui.booking.phone,note:ui.booking.note,source:'web',createdAt:new Date().toISOString(),priceSnapshot:s.price,priceFromSnapshot:Boolean(s.priceFrom),serviceSnapshot:s.name}));go('/booking/success');return;
