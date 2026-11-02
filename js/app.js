@@ -4,7 +4,7 @@ import { availableSlots, isSlotFree, store } from './store.js';
 const app = document.querySelector('#app');
 const toastRegion = document.querySelector('#toast-region');
 const ui = {
-  booking: { step: 1, masterId: null, serviceId: null, date: addDays(localDate(), 1), time: null, client: '', phone: '', note: '', consent: false },
+  booking: { step: 1, masterId: null, serviceId: null, date: localDate(), time: null, client: '', phone: '', note: '', consent: false },
   receptionDate: localDate(), filters: { search: '', status: 'all', masterId: 'all' }, modal: null,
   masterDate: localDate(), masterViewId: 'amir',
 };
@@ -70,7 +70,7 @@ function bookingStep() {
   if (b.step === 1) return `<h2>Выберите мастера</h2><div class="choice-list">${masters.map((m) => `<button class="choice ${b.masterId === m.id ? 'selected' : ''}" data-select-master="${m.id}"><span class="mini-avatar"><img src="${masterPhotos[m.id]}" alt=""></span><span class="choice-info"><strong>${m.name}</strong><small>${m.role}</small></span><span>→</span></button>`).join('')}</div>`;
   if (b.step === 2) return `<h2>Выберите услугу</h2><div class="choice-list">${state.services.filter((s) => s.active).map((s) => `<button class="choice ${b.serviceId === s.id ? 'selected' : ''}" data-select-service="${s.id}"><span class="choice-info"><strong>${s.name}</strong><small>${s.description} · ${s.duration} мин</small></span><span class="choice-price">${servicePrice(s)}</span></button>`).join('')}</div>`;
   if (b.step === 3) {
-    const dates = Array.from({ length: 5 }, (_, index) => addDays(localDate(), index + 1));
+    const dates = Array.from({ length: 5 }, (_, index) => addDays(localDate(), index));
     const slots = b.masterId && b.serviceId ? availableSlots(b.masterId, b.serviceId, b.date) : [];
     return `<h2>Выберите время</h2><div class="date-row">${dates.map((date) => `<button class="date-chip ${b.date === date ? 'selected' : ''}" data-select-date="${date}">${new Date(`${date}T12:00`).getDate()}<small>${new Intl.DateTimeFormat('ru-RU',{weekday:'short'}).format(new Date(`${date}T12:00`))}</small></button>`).join('')}</div><h3>${dateLabel(b.date, { weekday: 'long' })}</h3>${slots.length ? `<div class="slots">${slots.slice(0, 24).map((time) => `<button class="slot ${b.time === time ? 'selected' : ''}" data-select-time="${time}">${time}</button>`).join('')}</div>` : `<div class="empty">На этот день всё занято.<br>Выберите другую дату или мастера.</div>`}`;
   }

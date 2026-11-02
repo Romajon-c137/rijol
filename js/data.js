@@ -1,5 +1,5 @@
 export const masters = [
-  { id: 'amir', name: 'Алишер', initials: 'АЛ', role: 'Стрижка, борода и полный образ', offDay: 1, breakStart: '13:00', breakEnd: '14:00' },
+  { id: 'amir', name: 'Алишер', initials: 'АЛ', role: 'Стрижка, борода и полный образ', offDay: 0, breakStart: '13:00', breakEnd: '14:00' },
   { id: 'timur', name: 'Тимур', initials: 'ТМ', role: 'Фейды и современные формы', offDay: 2, breakStart: '13:00', breakEnd: '14:00' },
   { id: 'ruslan', name: 'Руслан', initials: 'РС', role: 'Борода, контуры и уход', offDay: 3, breakStart: '13:00', breakEnd: '14:00' },
   { id: 'azamat', name: 'Азамат', initials: 'АЗ', role: 'Классика в современном стиле', offDay: 4, breakStart: '13:00', breakEnd: '14:00' },

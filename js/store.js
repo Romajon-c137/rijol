@@ -53,6 +53,11 @@ if ((state.copyVersion || 0) < 4) {
   state.copyVersion = 4;
   localStorage.setItem(KEY, JSON.stringify(state));
 }
+if ((state.copyVersion || 0) < 5) {
+  if (state.schedules?.amir) state.schedules.amir.offDay = 0;
+  state.copyVersion = 5;
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
 
 const listeners = new Set();
 export const store = {
@@ -83,7 +88,11 @@ export function isSlotFree({ masterId, serviceId, date, time, ignoreId }) {
 
 export function availableSlots(masterId, serviceId, date) {
   const result = [];
+  const now = new Date();
+  const today = localDate(now);
+  const earliestToday = now.getHours() * 60 + now.getMinutes();
   for (let value = 8 * 60; value <= 20 * 60; value += 15) {
+    if (date === today && value < earliestToday) continue;
     const time = `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
     if (isSlotFree({ masterId, serviceId, date, time })) result.push(time);
   }
