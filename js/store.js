@@ -22,7 +22,7 @@ function seedBookings() {
 function initialState() {
   return {
     services: structuredClone(defaultServices),
-    bookings: seedBookings(),
+    bookings: [],
     schedules: Object.fromEntries(masters.map((m) => [m.id, { start: '08:00', end: '20:00', offDay: m.offDay, breakStart: '13:00', breakEnd: '14:00' }])),
     role: null,
     activeMasterId: 'amir',
@@ -45,6 +45,12 @@ if ((state.copyVersion || 0) < 3) {
     return [master.id, { ...current, start: '08:00', end: '20:00', offDay: current.offDay ?? master.offDay, breakStart: '13:00', breakEnd: '14:00' }];
   }));
   state.copyVersion = 3;
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+if ((state.copyVersion || 0) < 4) {
+  state.services = structuredClone(defaultServices);
+  state.bookings = [];
+  state.copyVersion = 4;
   localStorage.setItem(KEY, JSON.stringify(state));
 }
 

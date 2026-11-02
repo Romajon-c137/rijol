@@ -9,9 +9,16 @@ export const masters = [
 ];
 
 export const defaultServices = [
-  { id: 'haircut', name: 'Мужская стрижка', description: 'Подбор формы, стрижка и лёгкая укладка', duration: 45, price: 800, active: true },
-  { id: 'beard', name: 'Оформление бороды', description: 'Форма, чёткий контур и уход', duration: 30, price: 400, active: true },
-  { id: 'combo', name: 'Стрижка + борода', description: 'Полный образ за один визит', duration: 75, price: 1100, active: true },
+  { id: 'haircut', name: 'Мужская стрижка', description: 'Стрижка с учётом формы и типа волос', duration: 45, price: 500, active: true },
+  { id: 'beard', name: 'Оформление бороды', description: 'Форма бороды и чёткий контур', duration: 30, price: 200, priceFrom: true, active: true },
+  { id: 'edging', name: 'Окантовка', description: 'Чистый контур волос и висков', duration: 15, price: 250, active: true },
+  { id: 'toning', name: 'Тонировка', description: 'Ровный оттенок и естественный результат', duration: 30, price: 300, active: true },
+  { id: 'styling', name: 'Укладка', description: 'Форма и фиксация под ваш образ', duration: 30, price: 300, priceFrom: true, active: true },
+  { id: 'hair-wash', name: 'Мытьё головы', description: 'Очищение волос и кожи головы', duration: 15, price: 100, active: true },
+  { id: 'face-mask', name: 'Маска для лица', description: 'Быстрый уход и свежий вид', duration: 20, price: 200, active: true },
+  { id: 'face-cleaning', name: 'Чистка лица', description: 'Глубокое очищение кожи лица', duration: 60, price: 1000, active: true },
+  { id: 'kids-haircut', name: 'Детская стрижка', description: 'Для мальчиков от 1 до 13 лет', duration: 40, price: 400, active: true },
+  { id: 'vip-haircut', name: 'Стрижка VIP', description: 'Расширенный сервис и персональный уход', duration: 60, price: 800, active: true },
 ];
 
 export const statusMeta = {
