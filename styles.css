@@ -66,6 +66,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .master-card:first-child:hover .master-portrait img { transform: scale(1.2) translateY(-3px); }
 .master-card:hover .master-name i { transform: translate(5px,-5px); }
 .master-card:active .master-portrait img { transform: scale(1.015); }
+.junior-card { width:100%; margin-top:58px; display:grid; grid-template-columns:minmax(300px,.78fr) 1.22fr; overflow:hidden; border:1px solid #d7d8d0; border-radius:26px; color:#20251f; background:#e8e2d6; text-align:left; }
+.junior-photo { min-height:480px; overflow:hidden; background:#171916; }
+.junior-photo img { width:100%; height:100%; display:block; object-fit:cover; object-position:center 18%; transition:transform .4s ease; }
+.junior-copy { padding:54px clamp(34px,5vw,76px); display:flex; flex-direction:column; align-items:flex-start; justify-content:center; }
+.junior-copy strong { margin:13px 0 18px; font-size:clamp(48px,6vw,78px); line-height:.95; letter-spacing:-.055em; }
+.junior-copy p { max-width:590px; margin:0; color:#666b63; font-size:17px; line-height:1.65; }
+.junior-price { margin-top:28px; color:#20251f; font-size:22px; font-weight:800; }
+.junior-link { margin-top:34px; display:inline-flex; align-items:center; gap:14px; min-height:50px; padding:0 20px; border-radius:12px; color:#f7f1e7; background:#20251f; font-weight:750; }
+.junior-link i { font:400 24px/1 sans-serif; transition:transform .25s ease; }
+.junior-card:hover .junior-photo img { transform:scale(1.025); }
+.junior-card:hover .junior-link i { transform:translate(4px,-4px); }
 .demo-note { margin: 0; color: #858983; font-size: 12px; }
 .service-strip { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); }
 .service-feature { display:grid; grid-template-columns:96px minmax(0,1fr); align-items:center; gap:22px; min-height:144px; padding:24px 30px; border: 0; border-right: 1px solid var(--line); color: inherit; background: transparent; text-align: left; transition: .18s ease; }
@@ -158,7 +169,7 @@ tr.clickable:hover td { background: #fbf7f0; cursor: pointer; }
 .calendar-toolbar { padding:7px 0 9px; border:0; }
 .calendar-toolbar span { color:#7a7e76; }
 .calendar-scroll { max-height: none; overflow-x: auto; overflow-y: visible; }
-.calendar { display: grid; grid-template-columns: 70px repeat(7, minmax(132px,1fr)); min-width: 994px; }
+.calendar { display: grid; grid-template-columns: 70px repeat(8, minmax(132px,1fr)); min-width: 1126px; }
 .calendar-time-column { position: sticky; left: 0; z-index: 5; border-right: 1px solid #dfe1da; background: #fafaf8; }
 .calendar-corner, .calendar-head { position: sticky; top: 0; z-index: 4; height: 50px; display: grid; place-items: center; padding: 6px; border-bottom: 1px solid #e8e9e4; background: white; text-align: center; }
 .calendar-corner { z-index: 6; color:#8a8e86; background:#fafaf8; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
@@ -184,7 +195,7 @@ tr.clickable:hover td { background: #fbf7f0; cursor: pointer; }
 .booking-drop-preview.is-invalid { color:#8d332e; background:#f9dddd; }
 .day-track.is-drop-target { background-color:#fcfbf7; }
 @media (max-width: 1180px) {
-  .calendar { grid-template-columns:64px repeat(7, minmax(126px,1fr)); min-width:946px; }
+  .calendar { grid-template-columns:64px repeat(8, minmax(126px,1fr)); min-width:1072px; }
   .calendar-head { padding-inline:4px; }
   .calendar-head strong { font-size:13px; }
   .calendar-head small { font-size:10px; }
@@ -231,5 +242,14 @@ tr.clickable:hover td { background: #fbf7f0; cursor: pointer; }
 }
 @media (max-width: 600px) {
   .public-nav { padding: 0 18px; height:68px }.nav-actions .text-link{display:none}.hero{padding:48px 18px}.hero h1{font-size:51px}.hero p{font-size:16px}.hero-visual{min-height:360px}.section{padding:64px 18px}.section-heading{align-items:start;flex-direction:column}.team-section .section-heading{align-items:flex-start}.team-note{max-width:260px}.master-grid{grid-template-columns:1fr 1fr;gap:30px 12px}.master-portrait{margin-bottom:14px;border-radius:100px 100px 8px 8px}.master-portrait small{left:10px;bottom:10px;padding:6px 8px;font-size:9px}.master-name{font-size:24px}.master-name i{font-size:25px}.service-strip{grid-template-columns:1fr}.service-feature{border-right:0;border-bottom:1px solid var(--line)}.booking-wrap{padding:25px 16px 118px}.booking-head.has-master{grid-template-columns:1fr 104px;gap:12px 16px;align-items:center}.booking-head.has-master h1{font-size:43px}.booking-title p{font-size:12px;margin-top:10px}.booking-master-photo{width:104px;height:132px}.booking-master-photo small{bottom:7px;padding:4px 7px;font-size:8px}.booking-panel{display:block}.summary{margin-top:14px}.date-row{grid-template-columns:repeat(3,1fr)}.slots{grid-template-columns:repeat(3,1fr)}.card{padding:18px}.step{font-size:0}.step::before{content:attr(data-short);font-size:11px}.mobile-booking-action{position:fixed;z-index:30;display:block;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom));width:calc(100% - 32px);min-height:56px;box-shadow:0 12px 36px rgba(0,0,0,.42)}.staff-main{padding:18px 14px}.staff-top{align-items:flex-start;flex-direction:column}.staff-actions{width:100%;overflow:auto}.metric-row{grid-template-columns:1fr}.toolbar input,.toolbar select{width:100%}.master-summary{grid-template-columns:1fr;margin-bottom:22px}.master-summary>div{padding:14px 16px;border-right:0;border-bottom:1px solid #e5e6e1}.master-summary>div:last-child{border-bottom:0}.master-list-title{align-items:start;flex-direction:column;gap:3px}.timeline-item{grid-template-columns:72px minmax(0,1fr);gap:12px;padding:15px}.timeline-actions{grid-column:1/-1;justify-content:space-between}.call-button{min-height:44px;padding:0 20px}.detail-list{grid-template-columns:1fr;gap:4px}.detail-list dd{margin-bottom:10px}.modal{padding:20px}.inline-fields{grid-template-columns:1fr}
+}
+@media (max-width: 600px) {
+  .junior-card { grid-template-columns:1fr; margin-top:38px; border-radius:18px; }
+  .junior-photo { min-height:390px; }
+  .junior-copy { padding:30px 22px 26px; }
+  .junior-copy strong { margin:10px 0 14px; font-size:46px; }
+  .junior-copy p { font-size:15px; line-height:1.55; }
+  .junior-price { margin-top:22px; font-size:20px; }
+  .junior-link { width:100%; margin-top:24px; justify-content:space-between; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }

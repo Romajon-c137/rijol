@@ -58,6 +58,13 @@ if ((state.copyVersion || 0) < 5) {
   state.copyVersion = 5;
   localStorage.setItem(KEY, JSON.stringify(state));
 }
+if ((state.copyVersion || 0) < 6) {
+  const juniorService = defaultServices.find((service) => service.id === 'junior-haircut');
+  if (juniorService && !state.services.some((service) => service.id === juniorService.id)) state.services.push(structuredClone(juniorService));
+  if (!state.schedules.islombek) state.schedules.islombek = { start: '08:00', end: '20:00', offDay: 1, breakStart: '13:00', breakEnd: '14:00' };
+  state.copyVersion = 6;
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
 
 const listeners = new Set();
 export const store = {
@@ -76,6 +83,7 @@ export function isSlotFree({ masterId, serviceId, date, time, ignoreId }) {
   const service = state.services.find((item) => item.id === serviceId);
   const schedule = state.schedules[masterId];
   if (!service || !schedule) return false;
+  if (service.masterIds?.length && !service.masterIds.includes(masterId)) return false;
   const weekday = new Date(`${date}T12:00:00`).getDay();
   if (weekday === Number(schedule.offDay)) return false;
   const start = Number(time.slice(0, 2)) * 60 + Number(time.slice(3));

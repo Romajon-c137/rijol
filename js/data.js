@@ -6,6 +6,7 @@ export const masters = [
   { id: 'daniyar', name: 'Мастер 5', initials: '05', role: 'Барбер Rijal', offDay: 5, breakStart: '13:00', breakEnd: '14:00' },
   { id: 'emir', name: 'Мастер 6', initials: '06', role: 'Барбер Rijal', offDay: 6, breakStart: '13:00', breakEnd: '14:00' },
   { id: 'arsen', name: 'Мастер 7', initials: '07', role: 'Барбер Rijal', offDay: 0, breakStart: '13:00', breakEnd: '14:00' },
+  { id: 'islombek', name: 'Исломбек', initials: 'ИС', role: 'Junior barber', offDay: 1, breakStart: '13:00', breakEnd: '14:00' },
 ];
 
 export const defaultServices = [
@@ -19,6 +20,7 @@ export const defaultServices = [
   { id: 'face-cleaning', name: 'Чистка лица', description: 'Глубокое очищение кожи лица', duration: 60, price: 1000, active: true },
   { id: 'kids-haircut', name: 'Детская стрижка', description: 'Для мальчиков от 1 до 13 лет', duration: 40, price: 400, active: true },
   { id: 'vip-haircut', name: 'Стрижка VIP', description: 'Расширенный сервис и персональный уход', duration: 60, price: 800, active: true },
+  { id: 'junior-haircut', name: 'Стрижка Junior', description: 'Мужская стрижка у нового мастера команды Rijal', duration: 60, price: 300, active: true, featured: false, masterIds: ['islombek'] },
 ];
 
 export const statusMeta = {

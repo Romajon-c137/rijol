@@ -30,8 +30,9 @@ const masterPhotos = {
   daniyar: './assets/masters/master-05.png',
   emir: './assets/masters/master-06.png',
   arsen: './assets/masters/master-07.png',
+  islombek: './assets/masters/junior.png',
 };
-const masterDativeNames = Object.fromEntries(masters.map((master) => [master.id, master.id === 'amir' ? 'Алишеру' : `мастеру ${master.name.split(' ').at(-1)}`]));
+const masterDativeNames = Object.fromEntries(masters.map((master) => [master.id, master.id === 'amir' ? 'Алишеру' : master.id === 'islombek' ? 'Исломбеку' : `мастеру ${master.name.split(' ').at(-1)}`]));
 const badge = (status) => `<span class="badge ${statusMeta[status]?.tone || 'gray'}">${statusMeta[status]?.label || status}</span>`;
 const toast = (message) => {
   const item = document.createElement('div'); item.className = 'toast'; item.textContent = message; toastRegion.append(item);
@@ -43,11 +44,12 @@ function publicNav() {
 }
 
 function landing() {
-  const services = store.get().services.filter((item) => item.active);
+  const services = store.get().services.filter((item) => item.active && item.featured !== false);
+  const regularMasters = masters.filter((master) => master.id !== 'islombek');
   return `<div class="public-shell">${publicNav()}
     <main>
       <section class="hero"><div><div class="eyebrow">Барбершоп №1 в городе Ош</div><h1>Твой стиль.<br>Твои правила.</h1><p>Мужские стрижки и борода без лишних слов. Выберите мастера и забронируйте удобное время онлайн.</p><div class="hero-actions"><button class="primary" data-go="/booking">Записаться онлайн</button><button class="secondary" data-scroll="services">Услуги и цены</button></div></div><div class="hero-visual" role="img" aria-label="Главный мастер Rijal в белом халате со скрещёнными руками"><div class="metal-line"></div></div></section>
-      <section class="team-section" id="masters"><div class="section team-inner"><div class="section-heading"><div><div class="eyebrow">Команда Rijal</div><h2>Сильные мастера.<br>Чёткий результат.</h2></div><p class="team-note">Выберите мастера — свободное время покажем сразу.</p></div><div class="master-grid">${masters.map((master) => `<button class="master-card" data-book-master="${master.id}" aria-label="Записаться к мастеру ${master.name}"><span class="master-portrait"><img src="${masterPhotos[master.id]}" alt="Портрет мастера ${master.name}" loading="lazy"></span><span class="master-name">${master.name}<i aria-hidden="true">↗</i></span></button>`).join('')}</div></div></section>
+      <section class="team-section" id="masters"><div class="section team-inner"><div class="section-heading"><div><div class="eyebrow">Команда Rijal</div><h2>Сильные мастера.<br>Чёткий результат.</h2></div><p class="team-note">Выберите мастера — свободное время покажем сразу.</p></div><div class="master-grid">${regularMasters.map((master) => `<button class="master-card" data-book-master="${master.id}" aria-label="Записаться к мастеру ${master.name}"><span class="master-portrait"><img src="${masterPhotos[master.id]}" alt="Портрет мастера ${master.name}" loading="lazy"></span><span class="master-name">${master.name}<i aria-hidden="true">↗</i></span></button>`).join('')}</div><button class="junior-card" data-book-junior aria-label="Записаться к junior-мастеру Исломбеку"><span class="junior-photo"><img src="${masterPhotos.islombek}" alt="Junior-мастер Исломбек" loading="lazy"></span><span class="junior-copy"><span class="eyebrow">Junior barber · специальная цена</span><strong>Исломбек</strong><p>Новый мастер команды Rijal. Внимателен к деталям, работает спокойно и аккуратно — отличный выбор для свежей мужской стрижки.</p><span class="junior-price">Стрижка · 300 сом</span><span class="junior-link">Выбрать время <i aria-hidden="true">↗</i></span></span></button></div></section>
       <section class="section" id="services"><div class="section-heading"><div><div class="eyebrow">Прайс</div><h2>Услуги и цены</h2></div></div><div class="service-strip">${services.map((service, index) => `<button class="service-feature" data-book-service="${service.id}" aria-label="Выбрать услугу ${service.name}"><span class="service-photo" style="--service-x:${index % 2 ? '100%' : '0%'};--service-y:${Math.floor(index / 2) * 25}%" aria-hidden="true"></span><span class="service-info"><strong>${service.name}</strong><span class="service-meta">${service.duration} мин · ${servicePrice(service)} →</span></span></button>`).join('')}</div></section>
     </main></div>`;
 }
@@ -67,8 +69,8 @@ function stepValid() {
 
 function bookingStep() {
   const b = ui.booking, state = store.get();
-  if (b.step === 1) return `<h2>Выберите мастера</h2><div class="choice-list">${masters.map((m) => `<button class="choice ${b.masterId === m.id ? 'selected' : ''}" data-select-master="${m.id}"><span class="mini-avatar"><img src="${masterPhotos[m.id]}" alt=""></span><span class="choice-info"><strong>${m.name}</strong><small>${m.role}</small></span><span>→</span></button>`).join('')}</div>`;
-  if (b.step === 2) return `<h2>Выберите услугу</h2><div class="choice-list">${state.services.filter((s) => s.active).map((s) => `<button class="choice ${b.serviceId === s.id ? 'selected' : ''}" data-select-service="${s.id}"><span class="choice-info"><strong>${s.name}</strong><small>${s.description} · ${s.duration} мин</small></span><span class="choice-price">${servicePrice(s)}</span></button>`).join('')}</div>`;
+  if (b.step === 1) return `<h2>Выберите мастера</h2><div class="choice-list">${masters.filter((m) => m.id !== 'islombek').map((m) => `<button class="choice ${b.masterId === m.id ? 'selected' : ''}" data-select-master="${m.id}"><span class="mini-avatar"><img src="${masterPhotos[m.id]}" alt=""></span><span class="choice-info"><strong>${m.name}</strong><small>${m.role}</small></span><span>→</span></button>`).join('')}</div>`;
+  if (b.step === 2) return `<h2>Выберите услугу</h2><div class="choice-list">${state.services.filter((s) => s.active && (!s.masterIds?.length || s.masterIds.includes(b.masterId))).map((s) => `<button class="choice ${b.serviceId === s.id ? 'selected' : ''}" data-select-service="${s.id}"><span class="choice-info"><strong>${s.name}</strong><small>${s.description} · ${s.duration} мин</small></span><span class="choice-price">${servicePrice(s)}</span></button>`).join('')}</div>`;
   if (b.step === 3) {
     const dates = Array.from({ length: 5 }, (_, index) => addDays(localDate(), index));
     const slots = b.masterId && b.serviceId ? availableSlots(b.masterId, b.serviceId, b.date) : [];
@@ -328,6 +330,7 @@ document.addEventListener('click', (event) => {
   const t=event.target.closest('button,[data-booking-detail],tr'); if(!t)return;
   if(t.dataset.go){ui.modal=null;go(t.dataset.go);return}
   if(t.dataset.scroll){document.querySelector(`#${t.dataset.scroll}`)?.scrollIntoView();return}
+  if(t.hasAttribute('data-book-junior')){ui.booking={...ui.booking,step:3,masterId:'islombek',serviceId:'junior-haircut',date:localDate(),time:null};go('/booking');return}
   if(t.dataset.bookMaster){ui.booking={...ui.booking,step:2,masterId:t.dataset.bookMaster,time:null};go('/booking');return}
   if(t.dataset.bookService){ui.booking={...ui.booking,step:1,serviceId:t.dataset.bookService,time:null};go('/booking');return}
   if(t.dataset.selectMaster){ui.booking.masterId=t.dataset.selectMaster;ui.booking.time=null;render();return}
