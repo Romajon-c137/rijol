@@ -24,14 +24,14 @@ const timeToMinutes = (time) => { const [hours, mins] = time.split(':').map(Numb
 const calendarTop = (time) => ((timeToMinutes(time) - CALENDAR_START) / 60) * CALENDAR_HOUR_HEIGHT;
 const masterPhotos = {
   amir: './assets/chief-master.png',
-  timur: './assets/master-timur.png',
-  ruslan: './assets/master-ruslan.png',
-  azamat: './assets/master-azamat.png',
-  daniyar: './assets/master-daniyar.png',
-  emir: './assets/master-emir.png',
-  arsen: './assets/master-arsen.png',
+  timur: './assets/masters/master-02.png',
+  ruslan: './assets/masters/master-03.png',
+  azamat: './assets/masters/master-04.png',
+  daniyar: './assets/masters/master-05.png',
+  emir: './assets/masters/master-06.png',
+  arsen: './assets/masters/master-07.png',
 };
-const masterDativeNames = { amir: 'Алишеру', timur: 'Тимуру', ruslan: 'Руслану', azamat: 'Азамату', daniyar: 'Данияру', emir: 'Эмиру', arsen: 'Арсену' };
+const masterDativeNames = Object.fromEntries(masters.map((master) => [master.id, master.id === 'amir' ? 'Алишеру' : `мастеру ${master.name.split(' ').at(-1)}`]));
 const badge = (status) => `<span class="badge ${statusMeta[status]?.tone || 'gray'}">${statusMeta[status]?.label || status}</span>`;
 const toast = (message) => {
   const item = document.createElement('div'); item.className = 'toast'; item.textContent = message; toastRegion.append(item);
