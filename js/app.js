@@ -6,7 +6,7 @@ const toastRegion = document.querySelector('#toast-region');
 const ui = {
   booking: { step: 1, masterId: null, serviceId: null, date: localDate(), time: null, client: '', phone: '', note: '' },
   receptionDate: localDate(), filters: { search: '', status: 'all', masterId: 'all' }, modal: null,
-  masterDate: localDate(), masterViewId: 'amir',
+  masterDate: localDate(), masterViewId: store.get().activeMasterId || 'amir',
 };
 
 const route = () => location.hash.replace(/^#/, '') || '/';
@@ -15,6 +15,7 @@ const esc = (value = '') => String(value).replace(/[&<>'"]/g, (char) => ({ '&': 
 const masterRoleRank = (master) => master.role === 'Старший мастер' ? 0 : master.role === 'Младший мастер' ? 2 : 1;
 const allMasters = () => [...(store.get().masters || masters)].sort((left, right) => masterRoleRank(left) - masterRoleRank(right));
 const masterById = (id) => allMasters().find((item) => item.id === id);
+const activeMaster = () => masterById(store.get().activeMasterId) || allMasters()[0];
 const serviceById = (id) => store.get().services.find((item) => item.id === id);
 const money = (value) => `${Number(value).toLocaleString('ru-RU')} сом`;
 const servicePrice = (service) => `${service?.priceFrom ? 'от ' : ''}${money(service?.price || 0)}`;
@@ -33,6 +34,7 @@ const masterPhotos = {
   emir: './assets/masters/master-06.png',
   arsen: './assets/masters/master-07.png',
   ilyos: './assets/masters/ilyos.png',
+  firdavs: './assets/masters/firdavs.png',
   islombek: './assets/masters/junior.png',
 };
 const masterPhoto = (id) => masterById(id)?.photo || masterPhotos[id];
@@ -116,15 +118,15 @@ function success() {
 }
 
 function login() {
-  return `<div class="public-shell">${publicNav()}<main class="success"><div class="card success-box" style="text-align:left"><div class="eyebrow">Демонстрационный вход</div><h1 style="font-size:42px">Куда войти?</h1><p>Пароль для макета не требуется. В реальном проекте роли проверяются сервером.</p><div class="choice-list"><button class="choice" data-login="reception"><span class="mini-avatar">R</span><span class="choice-info"><strong>Ресепшн</strong><small>Заявки, календарь, услуги и графики</small></span><span>→</span></button><button class="choice" data-login="master"><span class="mini-avatar">M</span><span class="choice-info"><strong>Кабинет мастера</strong><small>Личный рабочий день и расписание</small></span><span>→</span></button></div></div></main></div>`;
+  return `<div class="public-shell">${publicNav()}<main class="login-shell"><form class="card login-card" id="staff-login-form"><div class="eyebrow">Вход для сотрудников</div><h1>Войти в Rijal</h1><p>Введите логин и четырёхзначный код.</p><div class="field"><label>Логин</label><input name="login" required autocomplete="username" autocapitalize="none" placeholder="Ваш логин"></div><div class="field"><label>Код</label><input name="pin" type="password" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" placeholder="••••"></div><p class="field-error" data-login-error></p><button class="primary" type="submit">Войти</button></form></main></div>`;
 }
 
 const staffRoutes = [
-  ['/reception', 'Календарь'], ['/reception/requests', 'Заявки'], ['/reception/schedule', 'Графики'], ['/reception/services', 'Услуги']
+  ['/reception', 'Записи'], ['/reception/requests', 'Заявки'], ['/reception/schedule', 'Мастера'], ['/reception/services', 'Услуги']
 ];
 function staffLayout(content, title, subtitle, role = 'reception') {
   const isMaster = role === 'master';
-  const nav = isMaster ? [['/master','Мой день'],['/master/schedule','Мой график']] : staffRoutes;
+  const nav = isMaster ? [['/master','Записи'],['/master/report','Отчёт'],['/master/schedule','Мой график']] : staffRoutes;
   return `<div class="staff-shell"><button class="nav-scrim" data-close-nav aria-label="Закрыть меню"></button><aside class="sidebar"><div class="sidebar-head"><button class="brand" data-go="/" aria-label="Rijal — на главную"><img src="./assets/rijal-logo-2021.png" alt="Rijal Barber Shop"><small>${isMaster ? 'кабинет мастера' : 'ресепшн'}</small></button><button class="sidebar-close" data-close-nav aria-label="Закрыть меню">×</button></div><nav class="side-nav">${nav.map(([path,label]) => `<button class="${route() === path ? 'active' : ''}" data-go="${path}">${label}</button>`).join('')}</nav><div class="sidebar-footer"><button class="secondary" data-logout>Выйти</button></div></aside><main class="staff-main"><header class="staff-top"><div class="staff-title"><button class="staff-menu-button" data-mobile-nav aria-label="Открыть меню">☰</button><div><h1>${title}</h1>${subtitle ? `<p>${subtitle}</p>` : ''}</div></div>${isMaster ? masterControls() : receptionControls()}</header>${content}</main></div>${renderModal()}`;
 }
 function receptionControls() {
@@ -132,7 +134,7 @@ function receptionControls() {
   return `<div class="staff-actions"><button class="secondary" data-date-shift="-1">←</button><button class="secondary" data-date-today>Сегодня</button><button class="secondary" data-date-shift="1">→</button><button class="primary" data-new-booking>+ Новая запись</button><button class="secondary" data-go="/reception/requests">Заявки · ${pending}</button></div>`;
 }
 function masterControls() {
-  return `<div class="staff-actions"><select aria-label="Демо: выбрать мастера" data-master-view>${allMasters().map((m) => `<option value="${m.id}" ${ui.masterViewId === m.id ? 'selected':''}>${m.name}</option>`).join('')}</select><button class="secondary" data-master-date-shift="-1">←</button><button class="secondary" data-master-today>Сегодня</button><button class="secondary" data-master-date-shift="1">→</button></div>`;
+  return `<div class="staff-actions"><button class="secondary" data-master-date-shift="-1">←</button><button class="secondary" data-master-today>Сегодня</button><button class="secondary" data-master-date-shift="1">→</button></div>`;
 }
 
 function receptionCalendar() {
@@ -151,9 +153,9 @@ function receptionCalendar() {
       const top = calendarTop(b.time), height = Math.max(36, calendarTop(b.end) - top);
       return `<button class="booking-block status-${b.status}" style="top:${top}px;height:${height}px" data-booking-detail="${b.id}" data-booking-id="${b.id}" aria-label="${esc(b.client)}, ${b.time}. Перетащите для переноса"><strong>${b.time} · ${esc(b.client)}</strong><small>${esc(b.serviceSnapshot)} · ${statusMeta[b.status].label}</small></button>`;
     }).join('');
-    return `<div class="calendar-col"><div class="calendar-head"><strong>${m.name}</strong><small>${isOff ? 'Выходной' : `${schedule.start}–${schedule.end}`}</small></div><div class="day-track ${isOff ? 'is-off' : ''}" data-calendar-track data-master-id="${m.id}" data-date="${ui.receptionDate}" data-work-start="${schedule.start}" data-work-end="${schedule.end}" data-break-start="${schedule.breakStart}" data-break-end="${schedule.breakEnd}" aria-label="Расписание мастера ${m.name}">${isOff ? '<div class="off-day-label">Выходной</div>' : `<div class="break-block" style="top:${breakTop}px;height:${breakHeight}px"><span>Перерыв</span></div>`}${showNow ? `<div class="now-line" style="top:${nowTop}px"></div>` : ''}${bookings}</div></div>`;
+    return `<div class="calendar-col"><div class="calendar-head"><strong>${m.name}</strong></div><div class="day-track ${isOff ? 'is-off' : ''}" data-calendar-track data-master-id="${m.id}" data-date="${ui.receptionDate}" data-work-start="${schedule.start}" data-work-end="${schedule.end}" data-break-start="${schedule.breakStart}" data-break-end="${schedule.breakEnd}" aria-label="Расписание мастера ${m.name}">${isOff ? '<div class="off-day-label">Выходной</div>' : `<div class="break-block" style="top:${breakTop}px;height:${breakHeight}px"><span>Перерыв</span></div>`}${showNow ? `<div class="now-line" style="top:${nowTop}px"></div>` : ''}${bookings}</div></div>`;
   }).join('');
-  return staffLayout(`<section class="staff-card calendar-card"><div class="table-wrap calendar-scroll"><div class="calendar">${timeAxis}${columns}</div></div></section>`, `Календарь · ${shortDate(ui.receptionDate)}`, '');
+  return staffLayout(`<section class="staff-card calendar-card"><div class="table-wrap calendar-scroll"><div class="calendar">${timeAxis}${columns}</div></div></section>`, `Записи · ${shortDate(ui.receptionDate)}`, '');
 }
 
 function requestsPage() {
@@ -167,7 +169,10 @@ function requestsPage() {
 
 function schedulePage() {
   const state = store.get();
-  return staffLayout(`<div class="schedule-grid">${allMasters().map(m => { const s=state.schedules[m.id]; return `<form class="edit-card master-form" data-master-id="${m.id}"><div class="master-editor-head"><img src="${masterPhoto(m.id)}" alt="${esc(m.name)}"><div><h3>${esc(m.name)}</h3><small>Данные и рабочий график</small></div></div><div class="field"><label>Фотография</label><input name="photo" type="file" accept="image/png,image/jpeg,image/webp"><small>Новое фото автоматически уменьшится и сохранится в макете.</small></div><div class="inline-fields"><div class="field"><label>Имя</label><input name="name" value="${esc(m.name)}" maxlength="80" required></div><div class="field"><label>Должность</label><select name="role"><option value="Старший мастер" ${m.role==='Старший мастер'?'selected':''}>Старший мастер</option><option value="Младший мастер" ${m.role==='Младший мастер'?'selected':''}>Младший мастер</option></select></div></div><div class="field"><label>Стаж</label><input name="experience" value="${esc(m.experience)}" maxlength="80" required></div><div class="field"><label>Описание</label><textarea name="description" maxlength="240" required>${esc(m.description)}</textarea></div><div class="inline-fields"><div class="field"><label>Начало</label><input name="start" type="time" value="${s.start}"></div><div class="field"><label>Конец</label><input name="end" type="time" value="${s.end}"></div></div><div class="field"><label>Выходной</label><select name="offDay"><option value="-1" ${Number(s.offDay)===-1?'selected':''}>Без выходных</option>${['Вс','Пн','Вт','Ср','Чт','Пт','Сб'].map((d,i)=>`<option value="${i}" ${Number(s.offDay)===i?'selected':''}>${d}</option>`).join('')}</select></div><div class="inline-fields"><div class="field"><label>Перерыв с</label><input name="breakStart" type="time" value="${s.breakStart}"></div><div class="field"><label>до</label><input name="breakEnd" type="time" value="${s.breakEnd}"></div></div><button class="primary" type="submit">Сохранить всё</button></form>`; }).join('')}</div>`, 'Мастера и графики', 'Имя, фото, должность, стаж, описание и расписание обновляются на всём сайте');
+  return staffLayout(`<details class="master-editor admin-access"><summary><span><strong>Доступ администратора</strong><small>Логин и четырёхзначный код</small></span><span class="master-editor-toggle">Изменить</span></summary><form class="edit-card" id="admin-auth-form"><div class="inline-fields"><div class="field"><label>Логин администратора</label><input name="login" value="${esc(state.adminAuth.login)}" required autocomplete="off"></div><div class="field"><label>Код</label><input name="pin" value="${esc(state.adminAuth.pin)}" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></div></div><p class="field-error" data-auth-error></p><button class="primary" type="submit">Сохранить доступ</button></form></details><div class="schedule-grid">${allMasters().map(m => {
+    const s=state.schedules[m.id];
+    return `<details class="master-editor"><summary><span class="master-editor-head"><img src="${masterPhoto(m.id)}" alt="${esc(m.name)}"><span><strong>${esc(m.name)}</strong><small>${esc(m.role)}</small></span></span><span class="master-editor-toggle">Изменить</span></summary><form class="edit-card master-form" data-master-id="${m.id}"><div class="inline-fields auth-fields"><div class="field"><label>Логин мастера</label><input name="login" value="${esc(m.login)}" required autocomplete="off"></div><div class="field"><label>Код</label><input name="pin" value="${esc(m.pin)}" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></div></div><div class="field"><label>Фотография</label><input name="photo" type="file" accept="image/png,image/jpeg,image/webp"><small>Новое фото автоматически уменьшится и сохранится в макете.</small></div><div class="inline-fields"><div class="field"><label>Имя</label><input name="name" value="${esc(m.name)}" maxlength="80" required></div><div class="field"><label>Должность</label><select name="role"><option value="Старший мастер" ${m.role==='Старший мастер'?'selected':''}>Старший мастер</option><option value="Младший мастер" ${m.role==='Младший мастер'?'selected':''}>Младший мастер</option></select></div></div><div class="field"><label>Стаж</label><input name="experience" value="${esc(m.experience)}" maxlength="80" required></div><div class="field"><label>Описание</label><textarea name="description" maxlength="240" required>${esc(m.description)}</textarea></div><div class="inline-fields"><div class="field"><label>Начало</label><input name="start" type="time" value="${s.start}"></div><div class="field"><label>Конец</label><input name="end" type="time" value="${s.end}"></div></div><div class="field"><label>Выходной</label><select name="offDay"><option value="-1" ${Number(s.offDay)===-1?'selected':''}>Без выходных</option>${['Вс','Пн','Вт','Ср','Чт','Пт','Сб'].map((d,i)=>`<option value="${i}" ${Number(s.offDay)===i?'selected':''}>${d}</option>`).join('')}</select></div><div class="inline-fields"><div class="field"><label>Перерыв с</label><input name="breakStart" type="time" value="${s.breakStart}"></div><div class="field"><label>до</label><input name="breakEnd" type="time" value="${s.breakEnd}"></div></div><p class="field-error" data-auth-error></p><button class="primary" type="submit">Сохранить всё</button></form></details>`;
+  }).join('')}</div>`, 'Мастера', 'Нажмите на мастера, чтобы изменить его данные');
 }
 
 function servicesPage() {
@@ -175,13 +180,22 @@ function servicesPage() {
 }
 
 function masterPage() {
-  const state=store.get(), m=masterById(ui.masterViewId), schedule=state.schedules[m.id];
+  const state=store.get(), m=activeMaster();
   const items=state.bookings.filter(b=>b.masterId===m.id&&b.date===ui.masterDate&&['confirmed','arrived','in_progress','completed'].includes(b.status)).sort((a,b)=>a.time.localeCompare(b.time));
-  const content=`<div class="master-day"><section class="master-summary"><div><small>Записей на сегодня</small><strong>${items.length}</strong></div><div><small>Рабочее время</small><strong>${schedule.start}–${schedule.end}</strong></div><div><small>Обед</small><strong>${schedule.breakStart}–${schedule.breakEnd}</strong></div></section><div class="master-list-title"><h2>Мои клиенты</h2><span>${items.length ? 'По времени записи' : 'На выбранный день'}</span></div><section class="timeline">${items.length?items.map(b=>`<article class="timeline-item"><div class="timeline-time">${b.time}<small>до ${b.end}</small></div><div class="timeline-client"><strong>${esc(b.client)}</strong><small>${esc(b.serviceSnapshot)}</small></div><div class="timeline-actions">${badge(b.status)}<a class="call-button" href="tel:${esc(b.phone)}" aria-label="Позвонить клиенту ${esc(b.client)}">Позвонить</a></div></article>`).join(''):`<div class="staff-card empty"><h3>Записей пока нет</h3><p>Сегодня свободный день. Новые записи появятся здесь автоматически.</p></div>`}</section></div>`;
-  return staffLayout(content, `Здравствуйте, ${m.name}`, `${dateLabel(ui.masterDate,{weekday:'long'})} · обновлено только что`, 'master');
+  const content=`<div class="master-day"><section class="timeline">${items.length?items.map(b=>`<article class="timeline-item"><div class="timeline-time">${b.time}<small>до ${b.end}</small></div><div class="timeline-client"><strong>${esc(b.client)}</strong><small>${esc(b.serviceSnapshot)}</small></div><div class="timeline-actions">${badge(b.status)}<a class="call-button" href="tel:${esc(b.phone)}" aria-label="Позвонить клиенту ${esc(b.client)}">Позвонить</a></div></article>`).join(''):`<div class="staff-card empty"><h3>Записей пока нет</h3><p>Новые записи появятся здесь автоматически.</p></div>`}</section></div>`;
+  return staffLayout(content, `Записи · ${shortDate(ui.masterDate)}`, '', 'master');
+}
+function masterReport() {
+  const state=store.get(), m=activeMaster();
+  const items=state.bookings.filter(b=>b.masterId===m.id&&b.date===ui.masterDate&&!['cancelled','no_show'].includes(b.status)).sort((a,b)=>a.time.localeCompare(b.time));
+  const gross=items.reduce((sum,b)=>sum+Number(b.priceSnapshot||0),0);
+  const payout=Math.round(gross*.6);
+  const rows=items.map(b=>`<tr><td><b>${b.time}</b></td><td>${esc(b.client)}</td><td>${esc(b.serviceSnapshot)}</td><td>${badge(b.status)}</td><td><b>${money(b.priceSnapshot||0)}</b></td><td><b>${money(Math.round(Number(b.priceSnapshot||0)*.6))}</b></td></tr>`).join('');
+  const content=`<div class="master-day report-page"><section class="report-summary"><div><small>Записей</small><strong>${items.length}</strong></div><div><small>Сумма услуг</small><strong>${money(gross)}</strong></div><div class="report-payout"><small>Ваша доля · 60%</small><strong>${money(payout)}</strong></div></section><section class="staff-card"><div class="toolbar"><strong>Записи за ${dateLabel(ui.masterDate)}</strong></div>${rows?`<div class="table-wrap"><table><thead><tr><th>Время</th><th>Клиент</th><th>Услуга</th><th>Статус</th><th>Сумма</th><th>Ваши 60%</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty"><h3>За этот день записей нет</h3><p>Выберите другой день стрелками сверху.</p></div>`}</section><p class="report-note">Расчёт предварительный: отменённые записи и неявки не учитываются.</p></div>`;
+  return staffLayout(content, `${m.name} · отчёт`, dateLabel(ui.masterDate,{weekday:'long'}), 'master');
 }
 function masterSchedule() {
-  const m=masterById(ui.masterViewId), s=store.get().schedules[m.id];
+  const m=activeMaster(), s=store.get().schedules[m.id];
   const offDay = Number(s.offDay) === -1 ? 'Без выходных' : ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'][s.offDay];
   return staffLayout(`<div class="master-day"><section class="staff-card"><div class="toolbar"><strong>Мой обычный график</strong></div><div style="padding:24px"><dl class="detail-list"><dt>Рабочее время</dt><dd>${s.start}–${s.end}</dd><dt>Перерыв</dt><dd>${s.breakStart}–${s.breakEnd}</dd><dt>Выходной</dt><dd>${offDay}</dd></dl><p style="color:#777c73;margin-top:24px">Чтобы изменить график, обратитесь к администратору. Кабинет мастера доступен только для просмотра.</p></div></section></div>`, `${m.name} · график`, 'Личное расписание без возможности редактирования', 'master');
 }
@@ -204,7 +218,8 @@ function renderModal() {
   if (ui.modal.type === 'new' || ui.modal.type === 'reschedule') {
     const current = ui.modal.id ? store.get().bookings.find(b=>b.id===ui.modal.id) : null;
     const defaultMaster=ui.modal.masterId||current?.masterId||allMasters()[0].id;
-    return `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h2>${current?'Перенести запись':'Новая запись'}</h2>${close}</div><form id="staff-booking-form" data-booking-id="${current?.id||''}">${current?'':`<div class="field"><label>Имя клиента <small>(необязательно)</small></label><input name="client" maxlength="80"></div><div class="field"><label>Телефон</label><input name="phone" required placeholder="+996 555 123 456"></div>`}<div class="field"><label>Мастер</label><select name="masterId">${allMasters().map(m=>`<option value="${m.id}" ${defaultMaster===m.id?'selected':''}>${m.name}</option>`).join('')}</select></div>${current?'':`<div class="field"><label>Услуга</label><select name="serviceId">${store.get().services.filter(s=>s.active).map(s=>`<option value="${s.id}">${s.name} · ${s.duration} мин</option>`).join('')}</select></div>`}<div class="inline-fields"><div class="field"><label>Дата</label><input name="date" type="date" min="${localDate()}" value="${current?.date||ui.modal.date||ui.receptionDate}"></div><div class="field"><label>Время</label><input name="time" type="time" step="1800" value="${current?.time||ui.modal.time||'10:00'}"></div></div>${current?'':`<div class="field"><label>Примечание</label><textarea name="note"></textarea></div>`}<p class="field-error" data-staff-form-error></p><div class="modal-actions"><button class="secondary" type="button" data-close-modal>Отмена</button><button class="primary" type="submit">${current?'Сохранить перенос':'Создать запись'}</button></div></form></section></div>`;
+    const bookingDate=current?.date||ui.modal.date||ui.receptionDate;
+    return `<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h2>${current?'Перенести запись':'Новая запись'}</h2>${close}</div><form id="staff-booking-form" data-booking-id="${current?.id||''}"><input name="date" type="hidden" value="${bookingDate}">${current?'':`<div class="field"><label>Имя клиента <small>(необязательно)</small></label><input name="client" maxlength="80"></div><div class="field"><label>WhatsApp номер</label><input name="phone" required inputmode="tel" autocomplete="tel" placeholder="+996 555 123 456"></div><div class="field"><label>Услуга</label><select name="serviceId">${store.get().services.filter(s=>s.active).map(s=>`<option value="${s.id}">${s.name} · ${s.duration} мин</option>`).join('')}</select></div>`}<div class="inline-fields"><div class="field"><label>Мастер</label><select name="masterId">${allMasters().map(m=>`<option value="${m.id}" ${defaultMaster===m.id?'selected':''}>${m.name}</option>`).join('')}</select></div><div class="field"><label>Время</label><input name="time" type="time" step="1800" value="${current?.time||ui.modal.time||'10:00'}"></div></div><p class="field-error" data-staff-form-error></p><div class="modal-actions"><button class="secondary" type="button" data-close-modal>Отмена</button><button class="primary" type="submit">${current?'Сохранить перенос':'Создать запись'}</button></div></form></section></div>`;
   }
   if (ui.modal.type === 'service') return `<div class="modal-backdrop"><section class="modal"><div class="modal-head"><h2>Новая услуга</h2>${close}</div><form id="new-service-form"><div class="field"><label>Название</label><input name="name" required></div><div class="field"><label>Описание</label><input name="description"></div><div class="inline-fields"><div class="field"><label>Цена</label><input name="price" type="number" min="0" value="500"></div><div class="field"><label>Длительность</label><select name="duration">${[15,20,30,40,45,60,75].map(v=>`<option value="${v}">${v} мин</option>`).join('')}</select></div></div><div class="modal-actions"><button class="secondary" type="button" data-close-modal>Отмена</button><button class="primary">Добавить</button></div></form></section></div>`;
   return '';
@@ -212,10 +227,12 @@ function renderModal() {
 
 function render() {
   const path=route();
+  if(path==='/login'&&store.get().role==='admin'){go('/reception');return}
+  if(path==='/login'&&store.get().role==='master'&&store.get().activeMasterId){go('/master');return}
   const protectedReception=path.startsWith('/reception'), protectedMaster=path.startsWith('/master');
-  if (protectedReception && store.get().role!=='reception') { go('/login'); return; }
+  if (protectedReception && store.get().role!=='admin') { go('/login'); return; }
   if (protectedMaster && store.get().role!=='master') { go('/login'); return; }
-  const pages = {'/':landing,'/booking':booking,'/booking/success':success,'/login':login,'/reception':receptionCalendar,'/reception/requests':requestsPage,'/reception/schedule':schedulePage,'/reception/services':servicesPage,'/master':masterPage,'/master/schedule':masterSchedule};
+  const pages = {'/':landing,'/booking':booking,'/booking/success':success,'/login':login,'/reception':receptionCalendar,'/reception/requests':requestsPage,'/reception/schedule':schedulePage,'/reception/services':servicesPage,'/master':masterPage,'/master/report':masterReport,'/master/schedule':masterSchedule};
   app.innerHTML=(pages[path]||landing)();
   document.title = path === '/' ? 'Rijal — барбершоп №1 в Оше' : `Rijal · ${path.includes('reception')?'Ресепшн':path.includes('master')?'Мастер':'Запись'}`;
   if (ui.modal) setTimeout(()=>document.querySelector('.modal input, .modal select, .modal textarea, .modal button')?.focus());
@@ -419,8 +436,7 @@ document.addEventListener('click', (event) => {
   if(t.dataset.selectTime){ui.booking.time=t.dataset.selectTime;render();return}
   if(t.hasAttribute('data-book-next')&&stepValid()){ui.booking.step++;render();return}
   if(t.hasAttribute('data-book-back')){if(ui.booking.step===1)go('/');else{ui.booking.step--;render()}return}
-  if(t.dataset.login){store.update(s=>s.role=t.dataset.login);go(t.dataset.login==='master'?'/master':'/reception');return}
-  if(t.hasAttribute('data-logout')){store.update(s=>s.role=null);go('/login');return}
+  if(t.hasAttribute('data-logout')){store.update(s=>{s.role=null;s.activeMasterId=null});go('/login');return}
   if(t.dataset.dateShift){ui.receptionDate=addDays(ui.receptionDate,Number(t.dataset.dateShift));render();return}
   if(t.hasAttribute('data-date-today')){ui.receptionDate=localDate();render();return}
   if(t.dataset.masterDateShift){ui.masterDate=addDays(ui.masterDate,Number(t.dataset.masterDateShift));render();return}
@@ -448,6 +464,23 @@ document.addEventListener('change',(event)=>{
 
 document.addEventListener('submit',async (event)=>{
   event.preventDefault(); const form=event.target; const fd=new FormData(form);
+  if(form.id==='staff-login-form'){
+    const login=String(fd.get('login')||'').trim().toLowerCase();
+    const pin=String(fd.get('pin')||'').trim();
+    const state=store.get();
+    if(login===String(state.adminAuth.login).toLowerCase()&&pin===state.adminAuth.pin){store.update(s=>{s.role='admin';s.activeMasterId=null});go('/reception');return}
+    const master=state.masters.find(item=>String(item.login).toLowerCase()===login&&item.pin===pin);
+    if(master){ui.masterViewId=master.id;ui.masterDate=localDate();store.update(s=>{s.role='master';s.activeMasterId=master.id});go('/master');return}
+    form.querySelector('[data-login-error]').textContent='Неверный логин или код.';
+    return;
+  }
+  if(form.id==='admin-auth-form'){
+    const login=String(fd.get('login')||'').trim();const pin=String(fd.get('pin')||'').trim();const error=form.querySelector('[data-auth-error]');
+    if(!login){error.textContent='Введите логин.';return}
+    if(!/^\d{4}$/.test(pin)){error.textContent='Код должен состоять из 4 цифр.';return}
+    if(store.get().masters.some(master=>String(master.login).toLowerCase()===login.toLowerCase())){error.textContent='Этот логин уже используется мастером.';return}
+    store.update(state=>state.adminAuth={login,pin});toast('Доступ администратора сохранён');render();return;
+  }
   if(form.id==='booking-form'){
     ui.booking.client=String(fd.get('client')||'').trim();ui.booking.phone=String(fd.get('phone')||'').trim();ui.booking.note=String(fd.get('note')||'').trim();
     const digits=ui.booking.phone.replace(/\D/g,'');let valid=true;
@@ -465,10 +498,14 @@ document.addEventListener('submit',async (event)=>{
   }
   if(form.classList.contains('master-form')){
     const id=form.dataset.masterId;const start=String(fd.get('start'));const end=String(fd.get('end'));const breakStart=String(fd.get('breakStart'));const breakEnd=String(fd.get('breakEnd'));
+    const login=String(fd.get('login')||'').trim();const pin=String(fd.get('pin')||'').trim();const error=form.querySelector('[data-auth-error]');
+    if(!login){error.textContent='Введите логин мастера.';return}
+    if(!/^\d{4}$/.test(pin)){error.textContent='Код должен состоять из 4 цифр.';return}
+    if(login.toLowerCase()===String(store.get().adminAuth.login).toLowerCase()||store.get().masters.some(item=>item.id!==id&&String(item.login).toLowerCase()===login.toLowerCase())){error.textContent='Этот логин уже используется.';return}
     if(start>=end||breakStart>=breakEnd){toast('Проверьте рабочее время и перерыв');return}
     const file=fd.get('photo');let photo=masterById(id).photo;
     if(file?.size){try{photo=await optimizePhoto(file)}catch{toast('Не удалось обработать фотографию');return}}
-    store.update(state=>{const master=state.masters.find(item=>item.id===id);Object.assign(master,{name:String(fd.get('name')).trim(),role:String(fd.get('role')).trim(),experience:String(fd.get('experience')).trim(),description:String(fd.get('description')).trim(),photo});state.schedules[id]={start,end,offDay:Number(fd.get('offDay')),breakStart,breakEnd}});
+    store.update(state=>{const master=state.masters.find(item=>item.id===id);Object.assign(master,{name:String(fd.get('name')).trim(),role:String(fd.get('role')).trim(),experience:String(fd.get('experience')).trim(),description:String(fd.get('description')).trim(),photo,login,pin});state.schedules[id]={start,end,offDay:Number(fd.get('offDay')),breakStart,breakEnd}});
     toast('Данные мастера сохранены');render();return;
   }
   if(form.classList.contains('service-form')){const id=form.dataset.serviceId;store.update(state=>{const s=state.services.find(x=>x.id===id);Object.assign(s,{name:String(fd.get('name')),description:String(fd.get('description')),price:Number(fd.get('price')),duration:Number(fd.get('duration')),active:fd.has('active')})});toast('Услуга сохранена');render();return}

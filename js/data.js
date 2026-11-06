@@ -7,6 +7,7 @@ export const masters = [
   { id: 'emir', name: 'Искандар', initials: 'ИС', role: 'Старший мастер', experience: '4 года', description: 'Аккуратная форма, естественная укладка и внимание к пожеланиям.', photo: './assets/masters/master-06.png', offDay: 6, breakStart: '13:00', breakEnd: '14:00' },
   { id: 'arsen', name: 'Ойбек', initials: 'ОЙ', role: 'Старший мастер', experience: '3 года', description: 'Современные короткие стрижки и свежий образ без лишнего.', photo: './assets/masters/master-07.png', offDay: 0, breakStart: '13:00', breakEnd: '14:00' },
   { id: 'ilyos', name: 'Ильёс', initials: 'ИЛ', role: 'Старший мастер', experience: 'Стаж уточняется', description: 'Аккуратная мужская стрижка с вниманием к форме и деталям.', photo: './assets/masters/ilyos.png', offDay: 2, breakStart: '13:00', breakEnd: '14:00' },
+  { id: 'firdavs', name: 'Фирдавс', initials: 'ФИ', role: 'Старший мастер', experience: 'Стаж уточняется', description: 'Аккуратные мужские стрижки, чистые переходы и внимание к деталям.', photo: './assets/masters/firdavs.png', offDay: -1, breakStart: '13:00', breakEnd: '14:00' },
   { id: 'islombek', name: 'Исмоил', initials: 'ИС', role: 'Младший мастер', experience: 'Начинающий мастер', description: 'Внимателен к деталям, работает спокойно и аккуратно.', photo: './assets/masters/junior.png', offDay: 1, breakStart: '13:00', breakEnd: '14:00' },
 ];
 

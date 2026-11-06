@@ -20,13 +20,15 @@ function seedBookings() {
 }
 
 function initialState() {
+  const initialMasters = structuredClone(masters).map((master) => ({ ...master, login: master.id, pin: '1111' }));
   return {
-    masters: structuredClone(masters),
+    masters: initialMasters,
     services: structuredClone(defaultServices),
     bookings: [],
     schedules: Object.fromEntries(masters.map((m) => [m.id, { start: '08:00', end: '20:00', offDay: m.offDay, breakStart: '13:00', breakEnd: '14:00' }])),
     role: null,
     activeMasterId: 'amir',
+    adminAuth: { login: 'admin', pin: '0000' },
   };
 }
 
@@ -95,6 +97,30 @@ if ((state.copyVersion || 0) < 10) {
     else if (['Главный мастер Rijal', 'Барбер Rijal'].includes(master.role)) master.role = 'Старший мастер';
   });
   state.copyVersion = 10;
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+if ((state.copyVersion || 0) < 11) {
+  state.adminAuth = state.adminAuth || { login: 'admin', pin: '0000' };
+  state.masters?.forEach((master) => {
+    master.login = master.login || master.id;
+    master.pin = /^\d{4}$/.test(master.pin || '') ? master.pin : '1111';
+  });
+  state.role = null;
+  state.copyVersion = 11;
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+if ((state.copyVersion || 0) < 12) {
+  const firdavs = masters.find((master) => master.id === 'firdavs');
+  if (firdavs && !state.masters.some((master) => master.id === firdavs.id)) {
+    state.masters.push({ ...structuredClone(firdavs), login: 'firdavs', pin: '1111' });
+    state.schedules.firdavs = { start: '08:00', end: '20:00', offDay: -1, breakStart: '13:00', breakEnd: '14:00' };
+  }
+  state.copyVersion = 12;
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+if ((state.copyVersion || 0) < 13) {
+  state.bookings = [];
+  state.copyVersion = 13;
   localStorage.setItem(KEY, JSON.stringify(state));
 }
 
