@@ -156,7 +156,8 @@ function receptionCalendar() {
     }).join('');
     return `<div class="calendar-col"><div class="calendar-head"><strong>${m.name}</strong></div><div class="day-track ${isOff ? 'is-off' : ''}" data-calendar-track data-master-id="${m.id}" data-date="${ui.receptionDate}" data-work-start="${schedule.start}" data-work-end="${schedule.end}" data-break-start="${schedule.breakStart}" data-break-end="${schedule.breakEnd}" aria-label="Расписание мастера ${m.name}">${isOff ? '<div class="off-day-label">Выходной</div>' : `<div class="break-block" style="top:${breakTop}px;height:${breakHeight}px"><span>Перерыв</span></div>`}${showNow ? `<div class="now-line" style="top:${nowTop}px"></div>` : ''}${bookings}</div></div>`;
   }).join('');
-  return staffLayout(`<section class="staff-card calendar-card"><div class="table-wrap calendar-scroll"><div class="calendar">${timeAxis}${columns}</div></div></section>`, `Записи · ${shortDate(ui.receptionDate)}`, '');
+  const masterCount=allMasters().length;
+  return staffLayout(`<section class="staff-card calendar-card"><div class="table-wrap calendar-scroll"><div class="calendar" style="grid-template-columns:70px repeat(${masterCount},minmax(132px,1fr));min-width:${70+masterCount*132}px">${timeAxis}${columns}</div></div></section>`, `Записи · ${shortDate(ui.receptionDate)}`, '');
 }
 
 function requestsPage() {
