@@ -35,6 +35,7 @@ const masterPhotos = {
   arsen: './assets/masters/master-07.png',
   ilyos: './assets/masters/ilyos.png',
   firdavs: './assets/masters/firdavs.png',
+  zikrullo: './assets/masters/Zikrullo.png',
   islombek: './assets/masters/junior.png',
 };
 const masterPhoto = (id) => masterById(id)?.photo || masterPhotos[id];

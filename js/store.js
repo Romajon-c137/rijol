@@ -123,6 +123,15 @@ if ((state.copyVersion || 0) < 13) {
   state.copyVersion = 13;
   localStorage.setItem(KEY, JSON.stringify(state));
 }
+if ((state.copyVersion || 0) < 14) {
+  const zikrullo = masters.find((master) => master.id === 'zikrullo');
+  if (zikrullo && !state.masters.some((master) => master.id === zikrullo.id)) {
+    state.masters.push({ ...structuredClone(zikrullo), login: 'zikrullo', pin: '1111' });
+    state.schedules.zikrullo = { start: '08:00', end: '20:00', offDay: -1, breakStart: '13:00', breakEnd: '14:00' };
+  }
+  state.copyVersion = 14;
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
 
 const listeners = new Set();
 export const store = {
