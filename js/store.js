@@ -21,6 +21,7 @@ function seedBookings() {
 
 function initialState() {
   return {
+    masters: structuredClone(masters),
     services: structuredClone(defaultServices),
     bookings: [],
     schedules: Object.fromEntries(masters.map((m) => [m.id, { start: '08:00', end: '20:00', offDay: m.offDay, breakStart: '13:00', breakEnd: '14:00' }])),
@@ -65,6 +66,37 @@ if ((state.copyVersion || 0) < 6) {
   state.copyVersion = 6;
   localStorage.setItem(KEY, JSON.stringify(state));
 }
+if ((state.copyVersion || 0) < 7) {
+  state.masters = structuredClone(masters);
+  masters.forEach((master) => {
+    if (!state.schedules[master.id]) state.schedules[master.id] = { start: '08:00', end: '20:00', offDay: master.offDay, breakStart: '13:00', breakEnd: '14:00' };
+  });
+  state.copyVersion = 7;
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+if ((state.copyVersion || 0) < 8) {
+  const junior = state.masters?.find((master) => master.id === 'islombek');
+  if (junior && junior.name === 'Исломбек') junior.name = 'Исмоил';
+  state.copyVersion = 8;
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+if ((state.copyVersion || 0) < 9) {
+  const names = { timur: 'Асатбек', ruslan: 'Абдуллох', azamat: 'Инятулло', daniyar: 'Билол', emir: 'Искандар', arsen: 'Ойбек' };
+  Object.entries(names).forEach(([id, name]) => {
+    const master = state.masters?.find((item) => item.id === id);
+    if (master && /^Мастер \d+$/.test(master.name)) master.name = name;
+  });
+  state.copyVersion = 9;
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+if ((state.copyVersion || 0) < 10) {
+  state.masters?.forEach((master) => {
+    if (master.id === 'islombek' && ['Junior barber', 'Барбер Rijal'].includes(master.role)) master.role = 'Младший мастер';
+    else if (['Главный мастер Rijal', 'Барбер Rijal'].includes(master.role)) master.role = 'Старший мастер';
+  });
+  state.copyVersion = 10;
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
 
 const listeners = new Set();
 export const store = {
@@ -99,7 +131,7 @@ export function availableSlots(masterId, serviceId, date) {
   const now = new Date();
   const today = localDate(now);
   const earliestToday = now.getHours() * 60 + now.getMinutes();
-  for (let value = 8 * 60; value <= 20 * 60; value += 15) {
+  for (let value = 8 * 60; value <= 20 * 60; value += 30) {
     if (date === today && value < earliestToday) continue;
     const time = `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
     if (isSlotFree({ masterId, serviceId, date, time })) result.push(time);

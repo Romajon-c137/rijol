@@ -1,12 +1,13 @@
 export const masters = [
-  { id: 'amir', name: 'Алишер', initials: 'АЛ', role: 'Главный мастер Rijal', offDay: 0, breakStart: '13:00', breakEnd: '14:00' },
-  { id: 'timur', name: 'Мастер 2', initials: '02', role: 'Барбер Rijal', offDay: 2, breakStart: '13:00', breakEnd: '14:00' },
-  { id: 'ruslan', name: 'Мастер 3', initials: '03', role: 'Барбер Rijal', offDay: 3, breakStart: '13:00', breakEnd: '14:00' },
-  { id: 'azamat', name: 'Мастер 4', initials: '04', role: 'Барбер Rijal', offDay: 4, breakStart: '13:00', breakEnd: '14:00' },
-  { id: 'daniyar', name: 'Мастер 5', initials: '05', role: 'Барбер Rijal', offDay: 5, breakStart: '13:00', breakEnd: '14:00' },
-  { id: 'emir', name: 'Мастер 6', initials: '06', role: 'Барбер Rijal', offDay: 6, breakStart: '13:00', breakEnd: '14:00' },
-  { id: 'arsen', name: 'Мастер 7', initials: '07', role: 'Барбер Rijal', offDay: 0, breakStart: '13:00', breakEnd: '14:00' },
-  { id: 'islombek', name: 'Исломбек', initials: 'ИС', role: 'Junior barber', offDay: 1, breakStart: '13:00', breakEnd: '14:00' },
+  { id: 'amir', name: 'Алишер', initials: 'АЛ', role: 'Старший мастер', experience: '10 лет', description: 'Точная форма, сложные стрижки и персональная работа с образом.', photo: './assets/chief-master.png', offDay: 0, breakStart: '13:00', breakEnd: '14:00' },
+  { id: 'timur', name: 'Асатбек', initials: 'АС', role: 'Старший мастер', experience: '7 лет', description: 'Классические и современные мужские стрижки для любого типа волос.', photo: './assets/masters/master-02.png', offDay: 2, breakStart: '13:00', breakEnd: '14:00' },
+  { id: 'ruslan', name: 'Абдуллох', initials: 'АБ', role: 'Старший мастер', experience: '6 лет', description: 'Чистые переходы, фейды и аккуратная работа с деталями.', photo: './assets/masters/master-03.png', offDay: 3, breakStart: '13:00', breakEnd: '14:00' },
+  { id: 'azamat', name: 'Инятулло', initials: 'ИН', role: 'Старший мастер', experience: '5 лет', description: 'Мужские стрижки, оформление бороды и чёткий контур.', photo: './assets/masters/master-04.png', offDay: 4, breakStart: '13:00', breakEnd: '14:00' },
+  { id: 'daniyar', name: 'Билол', initials: 'БИ', role: 'Старший мастер', experience: '4 года', description: 'Практичные стрижки, которые легко укладывать каждый день.', photo: './assets/masters/master-05.png', offDay: 5, breakStart: '13:00', breakEnd: '14:00' },
+  { id: 'emir', name: 'Искандар', initials: 'ИС', role: 'Старший мастер', experience: '4 года', description: 'Аккуратная форма, естественная укладка и внимание к пожеланиям.', photo: './assets/masters/master-06.png', offDay: 6, breakStart: '13:00', breakEnd: '14:00' },
+  { id: 'arsen', name: 'Ойбек', initials: 'ОЙ', role: 'Старший мастер', experience: '3 года', description: 'Современные короткие стрижки и свежий образ без лишнего.', photo: './assets/masters/master-07.png', offDay: 0, breakStart: '13:00', breakEnd: '14:00' },
+  { id: 'ilyos', name: 'Ильёс', initials: 'ИЛ', role: 'Старший мастер', experience: 'Стаж уточняется', description: 'Аккуратная мужская стрижка с вниманием к форме и деталям.', photo: './assets/masters/ilyos.png', offDay: 2, breakStart: '13:00', breakEnd: '14:00' },
+  { id: 'islombek', name: 'Исмоил', initials: 'ИС', role: 'Младший мастер', experience: 'Начинающий мастер', description: 'Внимателен к деталям, работает спокойно и аккуратно.', photo: './assets/masters/junior.png', offDay: 1, breakStart: '13:00', breakEnd: '14:00' },
 ];
 
 export const defaultServices = [
